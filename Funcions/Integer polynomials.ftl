@@ -1,73 +1,63 @@
-import isTermInteger, isTermNaturalNumber from "decimal-numbers";
+import isTermDecimalNaturalNumber from "decimal-numbers";
 
 Boolean isTermIntegerPolynomial(Node termNode, Node indeterminateTermNode) {
-  Boolean termPositiveIntegerPolynomial = isTermPositiveIntegerPolynomial(termNode, indeterminateTermNode);
-  
-  Boolean termNegativeIntegerPolynomial = isTermNegativeIntegerPolynomial(termNode, indeterminateTermNode);
-
-  Boolean termIntegerPolynomial = (termPositiveIntegerPolynomial || termNegativeIntegerPolynomial);
-
-  return termIntegerPolynomial;
-}
-
-Boolean isTermPositiveIntegerPolynomial(Node termNode, Node indeterminateTermNode) {
   Boolean termIntegerMonomial = isTermIntegerMonomial(termNode, indeterminateTermNode);
-  
-  Boolean termStrictIntegerPolynomial = isTermStrictIntegerPolynomial(termNode, indeterminateTermNode);
+  Boolean termCompoudIntegerPolynomial = isTermCompoudIntegerPolynomial(termNode, indeterminateTermNode);
 
-  Boolean termPositiveIntegerPolynomial = (termIntegerMonomial || termStrictIntegerPolynomial);
+  Boolean termPositiveIntegerPolynomial = (termIntegerMonomial || termCompoudIntegerPolynomial);
 
   return termPositiveIntegerPolynomial;
 }
 
-Boolean isTermNegativeIntegerPolynomial(Node termNode, Node indeterminateTermNode) {
+Boolean isTermCompoudIntegerPolynomial(Node termNode, Node indeterminateTermNode) {
   { List<Node> childNodes } = termNode;
 
-  Boolean termNegativeIntegerPolynomial = apply(childNodes, [
-    isMinus, 
-    isBacktick, 
-    isArgumentTermPositiveIntegerPolynomial
-  ], indeterminateTermNode);
-
-  return termNegativeIntegerPolynomial;
-}
-
-Boolean isTermStrictIntegerPolynomial(Node termNode, Node indeterminateTermNode) {
-  { List<Node> childNodes } = termNode;
-
-  Boolean termStrictIntegerPolynomial = apply(childNodes, [
+  Boolean termCompoudIntegerPolynomial = apply(childNodes, [
     isArgumentTermIntegerPolynomial, 
-    isBacktick, 
     isPlusOrMinus, 
-    isBacktick, 
     isArgumentTermIntegerMonomial
   ], indeterminateTermNode);
 
-  return termStrictIntegerPolynomial;
+  return termCompoudIntegerPolynomial;
 }
 
 Boolean isTermIntegerMonomial(Node termNode, Node indeterminateTermNode) {
-  Boolean termNaturalNumber = isTermNaturalNumber(termNode);
+  Boolean termPositiveIntegerMonomial = isTermPositiveIntegerMonomial(termNode, indeterminateTermNode);
+  Boolean termNegativeIntegerMonomial = isTermNegativeIntegerMonomial(termNode, indeterminateTermNode);
 
-  Boolean termIndeterminate = isTermIndeterminate(termNode, indeterminateTermNode);
-  
-  Boolean termExponential = isTermExponential(termNode, indeterminateTermNode);
-  
-  Boolean termCompound = isTermCompound(termNode, indeterminateTermNode);
-
-  Boolean termIntegerMonomial = (termNaturalNumber || termIndeterminate || termExponential || termCompound);
+  Boolean termIntegerMonomial = (termPositiveIntegerMonomial || termNegativeIntegerMonomial);
 
   return termIntegerMonomial;
 }
 
-Boolean isTermCompound(Node termNode, Node indeterminateTermNode) {
+Boolean isTermPositiveIntegerMonomial(Node termNode, Node indeterminateTermNode) {
+  Boolean termDecimalNaturalNumber = isTermDecimalNaturalNumber(termNode);
+  Boolean termIndeterminate = isTermIndeterminate(termNode, indeterminateTermNode);
+  Boolean termExponential = isTermExponential(termNode, indeterminateTermNode);
+  Boolean termCompound = isTermCompound(termNode, indeterminateTermNode);
+
+  Boolean termPositiveIntegerMonomial = (termDecimalNaturalNumber || termIndeterminate || termExponential || termCompound);
+
+  return termPositiveIntegerMonomial;
+}
+
+Boolean isTermNegativeIntegerMonomial(Node termNode, Node indeterminateTermNode) {
   { List<Node> childNodes } = termNode;
 
-  Boolean termCompound = apply(childNodes, [
-    isArgumentTermNaturalNumber,
-    isNoWhitespace,
-    isArgumentTermIndeterminateOrExponential
+  Boolean termNegative = apply(childNodes, [
+    isMinus, 
+    isNoWhitespace, 
+    isArgumentTermPositiveIntegerMonomial
   ], indeterminateTermNode);
+
+  return termNegative;
+}
+
+Boolean isTermCompound(Node termNode, Node indeterminateTermNode) {
+  Boolean termPositiveCompound = isTermPositiveCompound(termNode, indeterminateTermNode);
+  Boolean termNegativeCompound = isTermNegativeCompound(termNode, indeterminateTermNode);
+
+  Boolean termCompound = (termPositiveCompound || termNegativeCompound);
 
   return termCompound;
 }
@@ -80,7 +70,7 @@ Boolean isTermExponential(Node termNode, Node indeterminateTermNode) {
     isNoWhitespace, 
     isCaret, 
     isNoWhitespace, 
-    isArgumentTermNaturalNumber
+    isArgumentTermDecimalNaturalNumber
   ], indeterminateTermNode);
 
   return termExponential;
@@ -92,9 +82,32 @@ Boolean isTermIndeterminate(Node termNode, Node indeterminateTermNode) {
   return indeterminate;
 }
 
+Boolean isTermPositiveCompound(Node termNode, Node indeterminateTermNode) {
+  { List<Node> childNodes } = termNode;
+
+  Boolean termPositiveCompound = apply(childNodes, [
+    isArgumentTermDecimalNaturalNumber,
+    isNoWhitespace,
+    isArgumentTermIndeterminateOrExponential
+  ], indeterminateTermNode);
+
+  return termPositiveCompound;
+}
+
+Boolean isTermNegativeCompound(Node termNode, Node indeterminateTermNode) {
+  { List<Node> childNodes } = termNode;
+
+  Boolean termNegativeCompound = apply(childNodes, [
+    isMinus,
+    isNoWhitespace,
+    isArgumentTermPositiveCompound
+  ], indeterminateTermNode);
+
+  return termNegativeCompound;
+}
+
 Boolean isTermIndeterminateOrExponential(Node termNode, Node indeterminateTermNode) {
   Boolean termExponential = isTermExponential(termNode, indeterminateTermNode);
-
   Boolean termIndeterminate = isTermIndeterminate(termNode, indeterminateTermNode);
 
   Boolean termIndeterminateOrExponential = (termExponential || termIndeterminate);
@@ -102,22 +115,22 @@ Boolean isTermIndeterminateOrExponential(Node termNode, Node indeterminateTermNo
   return termIndeterminateOrExponential;
 }
 
-export Boolean isArgumentTermNaturalNumber(Node argumentNode, Node indeterminateTermNode) {
+Boolean isArgumentTermDecimalNaturalNumber(Node argumentNode, Node indeterminateTermNode) {
   Node termNode = nodeQuery(argumentNode, "/argument/term!");
 
-  Boolean argumentTermNaturalNumber = 
+  Boolean argumentTermDecimalNaturalNumber = 
 
     if (termNode != null) {
-      Boolean termNaturalNumber = isTermNaturalNumber(termNode);
+      Boolean termDecimalNaturalNumber = isTermDecimalNaturalNumber(termNode);
 
-      return termNaturalNumber;
+      return termDecimalNaturalNumber;
     }
 
     else
       false
   ;
 
-  return argumentTermNaturalNumber;
+  return argumentTermDecimalNaturalNumber;
 }
 
 Boolean isArgumentTermIndeterminate(Node argumentNode, Node indeterminateTermNode) {
@@ -156,6 +169,24 @@ Boolean isArgumentTermIntegerMonomial(Node argumentNode, Node indeterminateTermN
   return argumentTermIntegerMonomial;
 }
 
+Boolean isArgumentTermPositiveCompound(Node argumentNode, Node indeterminateTermNode) {
+  Node termNode = nodeQuery(argumentNode, "/argument/term!");
+
+  Boolean isArgumentTermPositiveCompound = 
+
+    if (termNode != null) {
+      Boolean termPositiveCompound = isTermPositiveCompound(termNode, indeterminateTermNode);
+
+      return termPositiveCompound;
+    }
+
+    else
+      false
+  ;
+
+  return isArgumentTermPositiveCompound;
+}
+
 Boolean isArgumentTermIntegerPolynomial(Node argumentNode, Node indeterminateTermNode) {
   Node termNode = nodeQuery(argumentNode, "/argument/term!");
 
@@ -174,22 +205,22 @@ Boolean isArgumentTermIntegerPolynomial(Node argumentNode, Node indeterminateTer
   return argumentTermIntegerPolynomial;
 }
 
-Boolean isArgumentTermPositiveIntegerPolynomial(Node argumentNode, Node indeterminateTermNode) {
+Boolean isArgumentTermPositiveIntegerMonomial(Node argumentNode, Node indeterminateTermNode) {
   Node termNode = nodeQuery(argumentNode, "/argument/term!");
 
-  Boolean argumentTermIntegerPolynomial = 
+  Boolean argumentTermPositiveIntegerMonomial = 
 
     if (termNode != null) {
-      Boolean termPositiveIntegerPolynomial = isTermPositiveIntegerPolynomial(termNode, indeterminateTermNode);
+      Boolean termPositiveIntegerMonomial = isTermPositiveIntegerMonomial(termNode, indeterminateTermNode);
 
-      return termPositiveIntegerPolynomial;
+      return termPositiveIntegerMonomial;
     }
 
     else
       false
   ;
 
-  return argumentTermIntegerPolynomial;
+  return argumentTermPositiveIntegerMonomial;
 }
 
 Boolean isArgumentTermIndeterminateOrExponential(Node argumentNode, Node indeterminateTermNode) {
@@ -208,28 +239,6 @@ Boolean isArgumentTermIndeterminateOrExponential(Node argumentNode, Node indeter
   ;
 
   return argumentTermIndeterminateOrExponential;
-}
-
-Boolean isCaret(Node node, Node indeterminateTermNode) {
-  { Boolean terminal } = node;
-
-  Boolean caret = 
-
-    if (terminal) {
-      Node terminalNode = node;
-
-      { String content } = terminalNode;
-
-      Boolean caret = (content == "^");
-
-      return caret;
-    }
-    else
-      false
-
-  ;
-
-  return caret;
 }
 
 Boolean isMinus(Node node, Node indeterminateTermNode) {
@@ -254,26 +263,26 @@ Boolean isMinus(Node node, Node indeterminateTermNode) {
   return minus;
 }
 
-Boolean isBacktick(Node node, Node indeterminateTermNode) {
+Boolean isCaret(Node node, Node indeterminateTermNode) {
   { Boolean terminal } = node;
 
-  Boolean backtick = 
+  Boolean caret = 
 
     if (terminal) {
       Node terminalNode = node;
 
-      { String type } = terminalNode;
+      { String content } = terminalNode;
 
-      Boolean backtick = (type == "backtick");
+      Boolean caret = (content == "^");
 
-      return backtick;
+      return caret;
     }
     else
       false
 
   ;
 
-  return backtick;
+  return caret;
 }
 
 Boolean isPlusOrMinus(Node node, Node indeterminateTermNode) {

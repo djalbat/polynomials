@@ -2,6 +2,7 @@
   "version": "0.0.0",
   "repository": "https://github.com/djalbat/polynomials",
   "dependencies": {
+    "arithmetic": "0.0",
     "decimal-numbers": "0.0",
     "superscripts-and-subscripts": "0.0"
   }
