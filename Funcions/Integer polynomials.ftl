@@ -115,7 +115,7 @@ Boolean isTermIndeterminateOrExponential(Node termNode, Node indeterminateTermNo
   return termIndeterminateOrExponential;
 }
 
-Boolean isArgumentTermDecimalNaturalNumber(Node argumentNode, Node indeterminateTermNode) {
+export Boolean isArgumentTermDecimalNaturalNumber(Node argumentNode, Node indeterminateTermNode) {
   Node termNode = nodeQuery(argumentNode, "/argument/term!");
 
   Boolean argumentTermDecimalNaturalNumber = 
