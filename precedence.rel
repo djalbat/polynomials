@@ -7,3 +7,7 @@
                                            SUBSCRIPT > ARITHMETIC_JUXTAPOSITION 
 
 
+
+            POLYNOMIALS_IS_INTEGER_POLYNOMIAL < ARITHMETIC_ADD_SUBTRACT
+
+
